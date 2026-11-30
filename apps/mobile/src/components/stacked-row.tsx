@@ -3,6 +3,7 @@ import type { ColorValue } from "react-native";
 
 import { useCopy } from "@/hooks/use-copy";
 import { colors, monoFont, spacing, type } from "@/theme";
+import { fullRowContentModifiers } from "@/utils/full-row";
 
 type StackedRowProps = {
   label: string;
@@ -21,6 +22,7 @@ export function StackedRow({ label, value, mono, color, copyable }: StackedRowPr
       spacing={spacing.xxs}
       style={{ paddingVertical: spacing.xs }}
       onPress={copyable ? () => copy(value) : undefined}
+      modifiers={fullRowContentModifiers}
     >
       <Row alignment="center">
         <Text textStyle={type.body}>{label}</Text>
