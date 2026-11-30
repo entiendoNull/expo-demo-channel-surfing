@@ -1,0 +1,12 @@
+name: "Minimal example: publish each pull request to its own channel"
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  publish:
+    type: update
+    environment: production
+    params:
+      channel: pr-${{ github.event.pull_request.number }}
