@@ -30,13 +30,6 @@ function channelDetail(name: string, pending: string | null, runningChannel?: st
   return undefined;
 }
 
-function channelListNote(state: "loading" | "ready" | "error", count: number) {
-  if (state === "loading") return "Loading the channels of this project…";
-  if (state === "error") return "Could not load the channels. Are the dev server and the previews server running?";
-  if (count === 0) return "This project has no channels yet.";
-  return "Each pull request publishes to its own pr-<number> channel. Tap one to load its update.";
-}
-
 function actionsNote() {
   if (canRunUpdateActions) {
     return "Reload restarts onto the newest downloaded update, or onto the current one if nothing is pending.";
@@ -65,8 +58,8 @@ export function UpdatesScreen() {
     lastCheckForUpdateTimeSinceRestart,
     downloadProgress,
   } = Updates.useUpdates();
-  const { channels, state: channelState, reload: reloadChannels } = useChannels();
   const { runningChannel, pending, status, surfTo, resetToBuildChannel } = useChannelSurf();
+  const { channels, state: channelState, reload: reloadChannels } = useChannels(runningChannel);
   const { result, setResult, check, download, reload } = useUpdateActions();
   const [isManifestOpen, setManifestOpen] = useState(false);
 
@@ -148,8 +141,13 @@ export function UpdatesScreen() {
             disabled={channelState === "loading"}
             onPress={reloadChannels}
           />
+          {channelState === "error" ? (
+            <StatusText>Could not load the channels. Are the dev server and the previews server running?</StatusText>
+          ) : null}
           <FieldGroup.SectionFooter>
-            <SectionNote>{channelListNote(channelState, channels.length)}</SectionNote>
+            <SectionNote>
+              {"Each pull request publishes to its own pr-<number> channel. Tap one to load its update."}
+            </SectionNote>
           </FieldGroup.SectionFooter>
         </FieldGroup.Section>
       ) : (

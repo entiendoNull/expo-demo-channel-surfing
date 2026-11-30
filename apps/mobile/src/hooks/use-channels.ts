@@ -1,6 +1,8 @@
 import * as Updates from "expo-updates";
 import { useCallback, useEffect, useState } from "react";
 
+import { orderChannels } from "@/utils/order-channels";
+
 type ChannelListState = "loading" | "ready" | "error";
 
 async function fetchChannels(): Promise<string[] | null> {
@@ -8,30 +10,29 @@ async function fetchChannels(): Promise<string[] | null> {
     const response = await fetch("/api/previews");
     if (!response.ok) return null;
     const channels: { name: string }[] = await response.json();
-    return channels.map(({ name }) => name).sort((a, b) => a.localeCompare(b));
+    return channels.map(({ name }) => name);
   } catch {
     return null;
   }
 }
 
-export function useChannels() {
-  const [channels, setChannels] = useState<string[]>([]);
+export function useChannels(first?: string) {
+  const [fetched, setFetched] = useState<string[]>([]);
   const [state, setState] = useState<ChannelListState>(Updates.isEnabled ? "loading" : "ready");
 
-  const load = useCallback(async () => {
-    setState("loading");
-    const result = await fetchChannels();
-    if (result) setChannels(result);
+  const apply = useCallback((result: string[] | null) => {
+    if (result) setFetched(result);
     setState(result ? "ready" : "error");
   }, []);
 
-  useEffect(() => {
-    if (!Updates.isEnabled) return;
-    fetchChannels().then((result) => {
-      if (result) setChannels(result);
-      setState(result ? "ready" : "error");
-    });
-  }, []);
+  const reload = useCallback(async () => {
+    setState("loading");
+    apply(await fetchChannels());
+  }, [apply]);
 
-  return { channels, state, reload: load };
+  useEffect(() => {
+    if (Updates.isEnabled) fetchChannels().then(apply);
+  }, [apply]);
+
+  return { channels: orderChannels(fetched, first), state, reload };
 }
