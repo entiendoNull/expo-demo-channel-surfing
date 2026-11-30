@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -9,7 +10,8 @@ import { useTheme } from "@/hooks/use-theme";
 
 import { TagChip } from "./components/tag-chip";
 
-export function DestinationScreen({ id }: { id?: string }) {
+export function DestinationScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
   const destination = getDestination(id);
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
