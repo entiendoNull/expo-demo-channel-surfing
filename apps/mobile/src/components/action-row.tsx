@@ -20,6 +20,7 @@ export function ActionRow({ icon, label, detail, disabled, onPress }: ActionRowP
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
