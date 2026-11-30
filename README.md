@@ -27,28 +27,25 @@ npm install -g eas-cli
 eas login
 ```
 
-### 1. Install and link your own EAS project
+### 1. Install and set up EAS
 
 ```sh
 pnpm install
 cd apps/mobile
 eas init
+eas update:configure
 ```
 
-`eas init` creates a project on your account and writes its ID to `app.json` in your clone.
+`eas init` creates a project on your account. `eas update:configure` turns on EAS Update. Together they write your project ID, the owner and the update URL into `app.json` in your clone. The build channel is already set in `app.json`, as the `expo-channel-name` request header.
 
 ### 2. Create the environment variables on EAS
 
-The repo holds no values. Everything comes from EAS environment variables in the `production` environment:
+The repo holds no values. The previews server reads its settings from EAS environment variables in the `production` environment:
 
 ```sh
-eas env:create --environment production --visibility plaintext --name EAS_PROJECT_ID --value <the ID that eas init printed>
-eas env:create --environment production --visibility plaintext --name APP_ID --value com.<you>.channelsurfing
 eas env:create --environment production --visibility plaintext --name PREVIEWS_API_URL --value http://localhost:3000/previews
 eas env:create --environment production --visibility sensitive --name PREVIEWS_API_TOKEN --value <any long random string>
 ```
-
-`APP_ID` is the bundle identifier and Android package. `EAS_PROJECT_ID` lets EAS Workflows find the project when they check out the repo from GitHub. The token protects the previews server.
 
 Then pull them into `apps/mobile/.env.local`, which git ignores:
 
@@ -61,13 +58,18 @@ eas env:pull --environment production
 Build on EAS with the `production-simulator` profile, then install the build on a running simulator or emulator:
 
 ```sh
-eas build --platform ios --profile production-simulator
+eas build --platform all --profile production-simulator
 eas build:run --platform ios --latest
+eas build:run --platform android --latest
 ```
 
-For Android, use `--platform android` in both commands. The profile makes an APK that installs on an emulator.
+The first build asks for the iOS bundle identifier and the Android package name, and writes them to `app.json`. The profile makes an iOS simulator build and an Android APK.
 
-You can also build on your own machine. From the repo root:
+This is a release build on the `production` channel. Channel surfing does not work in a development build or in Expo Go, because expo-updates is off there.
+
+#### Build on your own machine instead
+
+You still need step 1, because the update URL comes from EAS Update. Add `ios.bundleIdentifier` and `android.package` to `app.json` yourself, then from the repo root:
 
 ```sh
 pnpm ios:release --device "iPhone 17"
@@ -75,8 +77,6 @@ pnpm android:release
 ```
 
 Use any simulator name from `xcrun simctl list devices`.
-
-Both ways give a release build on the `production` channel. Channel surfing does not work in a development build or in Expo Go, because expo-updates is off there.
 
 ### 4. Start the two servers
 
@@ -100,7 +100,7 @@ Open the app, go to Settings, then App updates, and tap "Check for an update" an
 
 ### 6. Get a pull request channel
 
-Connect the GitHub repo to your EAS project (project settings on expo.dev, then GitHub). Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`. The workflow publishes it to `pr-<number>`.
+Commit the `app.json` that EAS CLI filled in, so the workflow can find your project. Connect the GitHub repo to your EAS project (project settings on expo.dev, then GitHub). Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`. The workflow publishes it to `pr-<number>`.
 
 Without GitHub, publish to a channel by hand:
 
@@ -117,3 +117,4 @@ In the app, go to Settings, then App updates, and tap "Refresh the list". Tap th
 - The runtime version follows the app version. The workflow publishes every pull request, also one that changes native code, so such a pull request needs a new build before its update can run.
 - `apps/mobile/src/server/auth.ts` lets every request through. A real app checks the user there before it lists channels.
 - The channel list needs the local dev server, because the API route runs there. A real app hosts the route, for example with EAS Hosting.
+- Android builds allow plain `http` traffic (the `with-cleartext-traffic` plugin), so a release build can reach the local dev server. Remove the plugin for a store build.
