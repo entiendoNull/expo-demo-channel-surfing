@@ -1,7 +1,6 @@
 import { Icon, Row, Spacer, Text, type IconName } from "@expo/ui";
 
-import { MonoFont, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { colors, iconSize, monoFont, spacing, type } from "@/theme";
 
 type InfoRowProps = {
   label: string;
@@ -12,23 +11,16 @@ type InfoRowProps = {
 };
 
 export function InfoRow({ label, value, mono, infoIcon, onInfo }: InfoRowProps) {
-  const { formColors } = useTheme();
-
   return (
-    <Row alignment="center" spacing={Spacing.sm}>
-      <Text textStyle={{ fontSize: 15, color: formColors.text }}>{label}</Text>
+    <Row alignment="center" spacing={spacing.sm}>
+      <Text textStyle={type.body}>{label}</Text>
       {onInfo && infoIcon ? (
-        <Icon name={infoIcon} size={16} color={formColors.accent} onPress={onInfo} />
+        <Icon name={infoIcon} size={iconSize.sm} color={colors.tint} onPress={onInfo} />
       ) : null}
       <Spacer flexible />
       <Text
         numberOfLines={1}
-        textStyle={{
-          fontSize: 15,
-          color: formColors.textMuted,
-          fontFamily: mono ? MonoFont : undefined,
-          textAlign: "right",
-        }}
+        textStyle={{ ...type.body, color: colors.secondaryLabel, fontFamily: mono ? monoFont : undefined }}
       >
         {value}
       </Text>

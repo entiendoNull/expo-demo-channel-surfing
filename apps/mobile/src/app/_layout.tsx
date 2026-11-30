@@ -1,12 +1,13 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-
-import { useTheme } from "@/hooks/use-theme";
+import { StyleSheet, useColorScheme } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 export default function RootLayout() {
-  const { scheme } = useTheme();
+  const scheme = useColorScheme();
 
   return (
+    <GestureHandlerRootView style={styles.root}>
     <ThemeProvider value={scheme === "dark" ? DarkTheme : DefaultTheme}>
       <StatusBar style="auto" />
       <Stack>
@@ -18,5 +19,12 @@ export default function RootLayout() {
         <Stack.Screen name="updates" options={{ presentation: "modal", title: "App updates" }} />
       </Stack>
     </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

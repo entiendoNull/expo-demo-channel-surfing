@@ -12,17 +12,16 @@ import { StackedRow } from "@/components/stacked-row";
 import { StatusText } from "@/components/status-text";
 import { buildChannel } from "@/constants/build-channel";
 import { Icons } from "@/constants/icons";
-import { MonoFont } from "@/constants/theme";
 import { canRunUpdateActions } from "@/constants/updates";
 import { useChannelSurf } from "@/hooks/use-channel-surf";
 import { useChannels } from "@/hooks/use-channels";
-import { useTheme } from "@/hooks/use-theme";
 import { useUpdateActions } from "@/hooks/use-update-actions";
 import { describeRuntimePolicy } from "@/utils/describe-runtime-policy";
 import { describeSource } from "@/utils/describe-source";
 import { describeUpdateStatus } from "@/utils/describe-update-status";
 import { formatDate } from "@/utils/format-date";
 import { formatManifest } from "@/utils/format-manifest";
+import { colors, monoFont, type } from "@/theme";
 import { orNone } from "@/utils/or-none";
 
 function channelDetail(name: string, pending: string | null, runningChannel?: string) {
@@ -50,7 +49,6 @@ function actionsNote() {
 
 export function UpdatesScreen() {
   const insets = useSafeAreaInsets();
-  const { formColors } = useTheme();
   const {
     currentlyRunning,
     availableUpdate,
@@ -126,7 +124,7 @@ export function UpdatesScreen() {
               currentlyRunning.emergencyLaunchReason ??
               "The newest update failed to launch, so the embedded bundle runs instead."
             }
-            color={formColors.danger}
+            color={colors.destructive}
           />
         ) : null}
       </FieldGroup.Section>
@@ -230,10 +228,10 @@ export function UpdatesScreen() {
           />
         ) : null}
         {checkError ? (
-          <StackedRow label="Check error" value={checkError.message} color={formColors.danger} />
+          <StackedRow label="Check error" value={checkError.message} color={colors.destructive} />
         ) : null}
         {downloadError ? (
-          <StackedRow label="Download error" value={downloadError.message} color={formColors.danger} />
+          <StackedRow label="Download error" value={downloadError.message} color={colors.destructive} />
         ) : null}
         <FieldGroup.SectionFooter>
           <SectionNote>These reset on every cold start. They describe checks made since the app launched.</SectionNote>
@@ -261,9 +259,9 @@ export function UpdatesScreen() {
           isOpen={isManifestOpen}
           onOpenChange={setManifestOpen}
           label={isManifestOpen ? "Hide raw manifest" : "Show raw manifest"}
-          labelStyle={{ fontSize: 17, color: formColors.accent }}
+          labelStyle={{ ...type.body, color: colors.tint }}
         >
-          <Text textStyle={{ fontSize: 12, fontFamily: MonoFont, color: formColors.textMuted }}>
+          <Text textStyle={{ ...type.caption, fontFamily: monoFont }}>
             {formatManifest(currentlyRunning.manifest)}
           </Text>
         </Collapsible>

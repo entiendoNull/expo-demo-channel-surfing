@@ -1,42 +1,39 @@
 import { Column, Row, Spacer, Text } from "@expo/ui";
+import type { ColorValue } from "react-native";
 
-import { MonoFont, Spacing } from "@/constants/theme";
 import { useCopy } from "@/hooks/use-copy";
-import { useTheme } from "@/hooks/use-theme";
+import { colors, monoFont, spacing, type } from "@/theme";
 
 type StackedRowProps = {
   label: string;
   value: string;
   mono?: boolean;
-  color?: string;
+  color?: ColorValue;
   copyable?: boolean;
 };
 
 export function StackedRow({ label, value, mono, color, copyable }: StackedRowProps) {
-  const { formColors } = useTheme();
   const { copied, copy } = useCopy();
 
   return (
     <Column
       alignment="start"
-      spacing={Spacing.xs / 2}
-      style={{ paddingVertical: Spacing.xs }}
+      spacing={spacing.xxs}
+      style={{ paddingVertical: spacing.xs }}
       onPress={copyable ? () => copy(value) : undefined}
     >
       <Row alignment="center">
-        <Text textStyle={{ fontSize: 15, color: formColors.text }}>{label}</Text>
+        <Text textStyle={type.body}>{label}</Text>
         <Spacer flexible />
         {copyable ? (
-          <Text textStyle={{ fontSize: 13, color: formColors.accent }}>
-            {copied ? "Copied" : "Copy"}
-          </Text>
+          <Text textStyle={{ ...type.footnote, color: colors.tint }}>{copied ? "Copied" : "Copy"}</Text>
         ) : null}
       </Row>
       <Text
         textStyle={{
-          fontSize: 13,
-          color: color ?? formColors.textMuted,
-          fontFamily: mono ? MonoFont : undefined,
+          ...type.footnote,
+          color: color ?? colors.secondaryLabel,
+          fontFamily: mono ? monoFont : undefined,
         }}
       >
         {value}

@@ -1,12 +1,12 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
-import { useTheme } from "@/hooks/use-theme";
+import { useBrandColors } from "@/theme";
 
 export default function TabLayout() {
-  const { colors } = useTheme();
+  const brand = useBrandColors();
 
   return (
-    <NativeTabs minimizeBehavior="onScrollDown" tintColor={colors.accent}>
+    <NativeTabs minimizeBehavior="onScrollDown" tintColor={brand.accent}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf="photo.on.rectangle.angled" md="photo_library" />
         <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>

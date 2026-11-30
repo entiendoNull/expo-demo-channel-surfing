@@ -1,7 +1,6 @@
 import { Button, Icon, Row, Spacer, Text, type IconName } from "@expo/ui";
 
-import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { colors, iconSize, spacing, type } from "@/theme";
 
 type ActionRowProps = {
   icon?: IconName;
@@ -9,22 +8,18 @@ type ActionRowProps = {
   detail?: string;
   disabled?: boolean;
   onPress: () => void;
-  tone?: string;
 };
 
-export function ActionRow({ icon, label, detail, disabled, onPress, tone }: ActionRowProps) {
-  const { formColors } = useTheme();
-  const color = disabled ? formColors.textMuted : (tone ?? formColors.accent);
+export function ActionRow({ icon, label, detail, disabled, onPress }: ActionRowProps) {
+  const color = disabled ? colors.secondaryLabel : colors.tint;
 
   return (
     <Button variant="text" onPress={onPress} disabled={disabled}>
-      <Row alignment="center" spacing={Spacing.sm}>
-        {icon ? <Icon name={icon} size={20} color={color} /> : null}
-        <Text textStyle={{ fontSize: 17, color }}>{label}</Text>
+      <Row alignment="center" spacing={spacing.sm}>
+        {icon ? <Icon name={icon} size={iconSize.md} color={color} /> : null}
+        <Text textStyle={{ ...type.body, color }}>{label}</Text>
         <Spacer flexible />
-        {detail ? (
-          <Text textStyle={{ fontSize: 15, color: formColors.textMuted }}>{detail}</Text>
-        ) : null}
+        {detail ? <Text textStyle={type.subhead}>{detail}</Text> : null}
       </Row>
     </Button>
   );

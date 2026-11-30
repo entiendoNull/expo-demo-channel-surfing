@@ -1,14 +1,15 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { Pressable } from "react-native-gesture-handler";
 
 import { ThemedText } from "@/components/themed-text";
 import { buildChannel } from "@/constants/build-channel";
 import { useRunningChannel } from "@/hooks/use-running-channel";
-import { useTheme } from "@/hooks/use-theme";
+import { radius, spacing, useBrandColors } from "@/theme";
 
 export function ChannelBanner() {
   const runningChannel = useRunningChannel();
-  const { colors } = useTheme();
+  const brand = useBrandColors();
 
   if (!runningChannel || runningChannel === buildChannel) return null;
 
@@ -16,12 +17,12 @@ export function ChannelBanner() {
     <Pressable
       onPress={() => router.push("/updates")}
       accessibilityRole="button"
-      style={[styles.banner, { backgroundColor: colors.accentSoft }]}
+      style={({ pressed }) => [styles.banner, { backgroundColor: brand.accentSoft, opacity: pressed ? 0.7 : 1 }]}
     >
-      <ThemedText variant="bodyStrong" style={{ color: colors.accent }}>
+      <ThemedText variant="subheadStrong" style={{ color: brand.accent }}>
         Running the &quot;{runningChannel}&quot; channel
       </ThemedText>
-      <ThemedText variant="caption" muted>
+      <ThemedText variant="footnote">
         This build ships on &quot;{buildChannel}&quot;. Tap to switch back.
       </ThemedText>
     </Pressable>
@@ -30,9 +31,10 @@ export function ChannelBanner() {
 
 const styles = StyleSheet.create({
   banner: {
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    gap: 2,
+    borderRadius: radius.md,
+    borderCurve: "continuous",
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.xxs,
   },
 });

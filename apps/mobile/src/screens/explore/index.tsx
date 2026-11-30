@@ -1,18 +1,17 @@
-import { FlatList, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { FlatList } from "react-native-gesture-handler";
 
 import { ThemedText } from "@/components/themed-text";
 import { destinations } from "@/constants/destinations";
-import { useTheme } from "@/hooks/use-theme";
+import { colors, spacing } from "@/theme";
 
 import { ChannelBanner } from "./components/channel-banner";
 import { DestinationCard } from "./components/destination-card";
 
 export function ExploreScreen() {
-  const { colors } = useTheme();
-
   return (
     <FlatList
-      style={{ backgroundColor: colors.background }}
+      style={styles.list}
       contentInsetAdjustmentBehavior="automatic"
       data={destinations}
       keyExtractor={(item) => item.id}
@@ -20,7 +19,7 @@ export function ExploreScreen() {
       ListHeaderComponent={
         <View style={styles.header}>
           <ThemedText variant="largeTitle">Explore</ThemedText>
-          <ThemedText muted>Handpicked destinations around the world</ThemedText>
+          <ThemedText variant="subhead">Handpicked destinations around the world</ThemedText>
           <ChannelBanner />
         </View>
       }
@@ -30,13 +29,16 @@ export function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
+  list: {
+    backgroundColor: colors.systemBackground,
+  },
   content: {
-    paddingHorizontal: 20,
-    paddingTop: 8,
-    paddingBottom: 24,
-    gap: 28,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+    gap: spacing.lg,
   },
   header: {
-    gap: 8,
+    gap: spacing.sm,
   },
 });
