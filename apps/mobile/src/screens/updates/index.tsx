@@ -23,29 +23,45 @@ import { formatManifest } from "@/utils/format-manifest";
 import { orNone } from "@/utils/or-none";
 
 function channelDetail(name: string, pending: string | null, runningChannel?: string) {
-  if (name === pending) return "Switching…";
-  if (name === runningChannel) return "Active";
+  if (name === pending) {
+    return "Switching…";
+  }
+
+  if (name === runningChannel) {
+    return "Active";
+  }
+
   return undefined;
 }
 
 function channelListDetail(state: "loading" | "ready" | "error") {
-  if (state === "loading") return "Loading…";
-  if (state === "error") return "Failed";
-  return undefined;
+  switch (state) {
+    case "loading":
+      return "Loading…";
+
+    case "error":
+      return "Failed";
+
+    default:
+      return undefined;
+  }
 }
 
 function actionsNote() {
   if (canRunUpdateActions) {
     return "Reload restarts onto the newest downloaded update, or onto the current one if nothing is pending.";
   }
+
   if (!Updates.isEnabled) {
     return "These need expo-updates, which is disabled in this build. It is on in a release build with an update URL and a channel.";
   }
+
   return "These need a build that runs a real bundle. In a development build the JavaScript comes from the dev server, and expo-updates rejects every call.";
 }
 
 export function UpdatesScreen() {
   const insets = useSafeAreaInsets();
+
   const {
     currentlyRunning,
     availableUpdate,
@@ -61,6 +77,7 @@ export function UpdatesScreen() {
     lastCheckForUpdateTimeSinceRestart,
     downloadProgress,
   } = Updates.useUpdates();
+
   const { runningChannel, pending, surfTo, resetToBuildChannel } = useChannelSurf();
   const { channels, state: channelState, reload: reloadChannels } = useChannels(runningChannel);
   const { check, download, reload } = useUpdateActions();

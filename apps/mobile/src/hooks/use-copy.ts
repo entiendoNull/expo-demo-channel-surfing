@@ -7,7 +7,9 @@ export function useCopy(resetAfterMs = 2000) {
 
   useEffect(() => {
     return () => {
-      if (timeout.current) clearTimeout(timeout.current);
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
     };
   }, []);
 
@@ -15,7 +17,11 @@ export function useCopy(resetAfterMs = 2000) {
     async (value: string) => {
       await Clipboard.setStringAsync(value);
       setCopied(true);
-      if (timeout.current) clearTimeout(timeout.current);
+
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+
       timeout.current = setTimeout(() => setCopied(false), resetAfterMs);
     },
     [resetAfterMs],
