@@ -1,5 +1,4 @@
 import { FlatList, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
 import { destinations } from "@/constants/destinations";
@@ -9,19 +8,15 @@ import { ChannelBanner } from "./components/channel-banner";
 import { DestinationCard } from "./components/destination-card";
 
 export function ExploreScreen() {
-  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
 
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
-      contentInsetAdjustmentBehavior="never"
+      contentInsetAdjustmentBehavior="automatic"
       data={destinations}
       keyExtractor={(item) => item.id}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 96 },
-      ]}
+      contentContainerStyle={styles.content}
       ListHeaderComponent={
         <View style={styles.header}>
           <ThemedText variant="largeTitle">Explore</ThemedText>
@@ -37,6 +32,8 @@ export function ExploreScreen() {
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 24,
     gap: 28,
   },
   header: {
