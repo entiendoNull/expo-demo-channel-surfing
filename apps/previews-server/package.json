@@ -1,0 +1,9 @@
+{
+  "name": "previews-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "eas-cli": "24.12.1",
+    "express": "5.2.1"
+  }
+}
