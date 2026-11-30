@@ -1,4 +1,4 @@
-export { colors, useBrandColors } from "./colors";
+export { colors, reloadScreenColors, useBrandColors } from "./colors";
 export { radius } from "./radius";
 export { rowHeight, spacing } from "./spacing";
 export { motion } from "./motion";

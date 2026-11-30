@@ -5,6 +5,7 @@ import { toast } from "sonner-native";
 import { runningChannel } from "@/constants/running-channel";
 import { describeError } from "@/utils/describe-error";
 import { describeNotAvailable } from "@/utils/describe-not-available";
+import { reloadApp } from "@/utils/reload-app";
 
 export function useChannelSurf() {
   const [pending, setPending] = useState<string | null>(null);
@@ -36,7 +37,7 @@ export function useChannelSurf() {
         return;
       }
 
-      await Updates.reloadAsync();
+      await reloadApp();
     },
     [restoreRunningChannel],
   );

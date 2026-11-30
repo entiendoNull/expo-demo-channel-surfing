@@ -4,6 +4,7 @@ import { toast } from "sonner-native";
 
 import { describeError } from "@/utils/describe-error";
 import { describeNotAvailable } from "@/utils/describe-not-available";
+import { reloadApp } from "@/utils/reload-app";
 
 export function useUpdateActions() {
   const check = useCallback(async () => {
@@ -53,7 +54,7 @@ export function useUpdateActions() {
     }
 
     try {
-      await Updates.reloadAsync();
+      await reloadApp();
     } catch (error) {
       toast.error(describeError(error));
     }

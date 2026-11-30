@@ -63,3 +63,8 @@ export function useBrandColors() {
   const scheme = useColorScheme();
   return brandPalette[scheme === "dark" ? "dark" : "light"];
 }
+
+export const reloadScreenColors = {
+  light: "#F2F2F7",
+  dark: "#000000",
+} as const;
