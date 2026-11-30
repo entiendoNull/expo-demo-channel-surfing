@@ -1,5 +1,1 @@
-import { UpdatesScreen } from "@/screens/updates";
-
-export default function UpdatesRoute() {
-  return <UpdatesScreen />;
-}
+export { UpdatesScreen as default } from "@/screens/updates";
