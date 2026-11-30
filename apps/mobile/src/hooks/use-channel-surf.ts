@@ -1,20 +1,17 @@
 import * as Updates from "expo-updates";
 import { useCallback, useState } from "react";
 
-import { buildChannel } from "@/constants/build-channel";
 import { notAvailableReasons } from "@/constants/not-available-reasons";
-import { useRunningChannel } from "@/hooks/use-running-channel";
-import { getChannelOverride } from "@/utils/channel-override";
+import { runningChannel } from "@/constants/running-channel";
 import { describeError } from "@/utils/describe-error";
 
 export function useChannelSurf() {
-  const runningChannel = useRunningChannel();
   const [pending, setPending] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
   const restoreRunningChannel = useCallback(() => {
-    Updates.setUpdateRequestHeadersOverride(getChannelOverride(runningChannel, buildChannel));
-  }, [runningChannel]);
+    Updates.setUpdateRequestHeadersOverride(runningChannel ? { "expo-channel-name": runningChannel } : null);
+  }, []);
 
   const loadAndReload = useCallback(
     async (channel: string, reloadWithoutUpdate: boolean) => {
@@ -37,7 +34,7 @@ export function useChannelSurf() {
       setStatus("Restarting…");
       await Updates.reloadAsync();
     },
-    [restoreRunningChannel, runningChannel],
+    [restoreRunningChannel],
   );
 
   const surfTo = useCallback(
@@ -58,9 +55,9 @@ export function useChannelSurf() {
   );
 
   const resetToBuildChannel = useCallback(async () => {
-    const channel = buildChannel ?? "the build's channel";
+    const channel = "the build's own channel";
     setPending(channel);
-    setStatus(`Going back to "${channel}"…`);
+    setStatus("Going back to the build's own channel…");
     try {
       Updates.setUpdateRequestHeadersOverride(null);
       await loadAndReload(channel, true);

@@ -9,13 +9,11 @@ import { ActionRow } from "@/components/action-row";
 import { FormScreen } from "@/components/form-screen";
 import { InfoRow } from "@/components/info-row";
 import { SectionNote } from "@/components/section-note";
-import { buildChannel } from "@/constants/build-channel";
 import { Icons } from "@/constants/icons";
-import { useRunningChannel } from "@/hooks/use-running-channel";
+import { runningChannel } from "@/constants/running-channel";
 import { orNone } from "@/utils/or-none";
 
 export function SettingsScreen() {
-  const runningChannel = useRunningChannel();
   const insets = useSafeAreaInsets();
 
   return (
@@ -34,7 +32,6 @@ export function SettingsScreen() {
 
       <FieldGroup.Section title="This build">
         <InfoRow label="App version" value={orNone(Constants.expoConfig?.version)} />
-        <InfoRow label="Build channel" value={orNone(buildChannel)} mono />
         <InfoRow label="Runtime version" value={orNone(Updates.runtimeVersion)} mono />
         <FieldGroup.SectionFooter>
           <SectionNote>

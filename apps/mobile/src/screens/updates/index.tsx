@@ -10,7 +10,6 @@ import { InfoRow } from "@/components/info-row";
 import { SectionNote } from "@/components/section-note";
 import { StackedRow } from "@/components/stacked-row";
 import { StatusText } from "@/components/status-text";
-import { buildChannel } from "@/constants/build-channel";
 import { Icons } from "@/constants/icons";
 import { canRunUpdateActions } from "@/constants/updates";
 import { useChannelSurf } from "@/hooks/use-channel-surf";
@@ -85,7 +84,6 @@ export function UpdatesScreen() {
 
       <FieldGroup.Section title="Running now">
         <InfoRow label="Channel" value={orNone(runningChannel)} mono />
-        <InfoRow label="Build channel" value={orNone(buildChannel)} mono />
         <InfoRow label="Source" value={describeSource(currentlyRunning)} />
         <InfoRow
           label="Runtime version"

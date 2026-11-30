@@ -3,15 +3,13 @@ import { StyleSheet } from "react-native";
 import { Pressable } from "react-native-gesture-handler";
 
 import { ThemedText } from "@/components/themed-text";
-import { buildChannel } from "@/constants/build-channel";
-import { useRunningChannel } from "@/hooks/use-running-channel";
+import { runningChannel } from "@/constants/running-channel";
 import { radius, spacing, useBrandColors } from "@/theme";
 
 export function ChannelBanner() {
-  const runningChannel = useRunningChannel();
   const brand = useBrandColors();
 
-  if (!runningChannel || runningChannel === buildChannel) return null;
+  if (!runningChannel) return null;
 
   return (
     <Pressable
@@ -22,9 +20,7 @@ export function ChannelBanner() {
       <ThemedText variant="subheadStrong" style={{ color: brand.accent }}>
         Running the &quot;{runningChannel}&quot; channel
       </ThemedText>
-      <ThemedText variant="footnote">
-        This build ships on &quot;{buildChannel}&quot;. Tap to switch back.
-      </ThemedText>
+      <ThemedText variant="footnote">Tap to switch to another channel.</ThemedText>
     </Pressable>
   );
 }

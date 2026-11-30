@@ -46,11 +46,6 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "requestHeaders": {
-        "expo-channel-name": "production"
-      }
     }
   }
 }
