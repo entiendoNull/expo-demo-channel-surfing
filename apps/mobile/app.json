@@ -38,7 +38,8 @@
           "imageWidth": 76
         }
       ],
-      "./plugins/with-cleartext-traffic"
+      "./plugins/with-cleartext-traffic",
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
