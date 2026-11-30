@@ -2,7 +2,9 @@
 
 A minimal example of channel surfing with EAS Update. One installed build switches the update channel it asks for at runtime, loads that channel's update, and goes back to its own channel. The channels are dynamic: each pull request publishes to its own `pr-<number>` channel, and the app lists the channels of your EAS project when you open it.
 
-The app is kept small on purpose, so the channel switching is easy to follow. To read more:
+This is not a production-ready example. It leaves out what a production app needs, such as store builds in CI, a production publish workflow, access control on the channel list, and monitoring. The app is kept small so the channel switching is easy to follow, and the travel screens are only there so an update has something visible to change.
+
+To read more:
 
 - [Channel surfing for Expo Updates: how to switch update channels at runtime](https://expo.dev/blog/channel-surfing-for-expo-updates-how-to-switch-update-channels-at-runtime) on the Expo blog
 - [Override update configuration at runtime](https://docs.expo.dev/eas-update/override/) in the Expo docs
@@ -14,8 +16,6 @@ The app is kept small on purpose, so the channel switching is easy to follow. To
   <img src="docs/screenshots/channels.png" width="200" alt="The list of channels" />
   <img src="docs/screenshots/explore-pr-test.png" width="200" alt="Explore after switching to the pr-test channel" />
 </p>
-
-The example leaves out what a production app needs, such as store builds in CI, a production publish workflow, access control on the channel list, and monitoring. The travel screens are only there so an update has something visible to change.
 
 ## How it works
 
@@ -29,7 +29,7 @@ The workflow in `apps/mobile/.eas/workflows/publish-pr-channel.yml` runs on each
 
 ## Run it
 
-You need Node 24, pnpm 10, Xcode with an iOS simulator or Android Studio with an emulator, and EAS CLI, logged in:
+You need Node, pnpm, Xcode or Android Studio, and EAS CLI:
 
 ```sh
 npm install -g eas-cli
