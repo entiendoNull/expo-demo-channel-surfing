@@ -47,14 +47,6 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "extra": {
-      "router": {
-        "origin": "http://localhost:8082",
-        "asyncRoutes": {
-          "web": true
-        }
-      }
-    },
     "updates": {
       "requestHeaders": {
         "expo-channel-name": "production"
