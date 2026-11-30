@@ -1,26 +1,35 @@
 # Channel surfing with EAS Update
 
-This is a minimal example. It shows one thing: dynamic update channels. Each pull request publishes its JavaScript to its own `pr-<number>` channel, and one installed build of the app can switch to that channel, load its update, and go back to the channel it was built with.
+A minimal example of channel surfing with EAS Update. One installed build switches the update channel it asks for at runtime, loads that channel's update, and goes back to its own channel. The channels are dynamic: each pull request publishes to its own `pr-<number>` channel, and the app lists the channels of your EAS project when you open it.
 
-It leaves out what a production app needs: store builds in CI, a production publish workflow, real access control on the channel list, source maps, and monitoring. The travel screens only exist so that an update has something visible to change.
+The app is kept small on purpose, so the channel switching is easy to follow. To read more:
+
+- [Channel surfing for Expo Updates: how to switch update channels at runtime](https://expo.dev/blog/channel-surfing-for-expo-updates-how-to-switch-update-channels-at-runtime) on the Expo blog
+- [Override update configuration at runtime](https://docs.expo.dev/eas-update/override/) in the Expo docs
+- [EAS Update](https://docs.expo.dev/eas-update/introduction/) and [EAS Workflows](https://docs.expo.dev/eas/workflows/introduction/)
+
+<p>
+  <img src="docs/screenshots/explore.png" width="200" alt="Explore on the production channel" />
+  <img src="docs/screenshots/app-updates.png" width="200" alt="The App updates screen" />
+  <img src="docs/screenshots/channels.png" width="200" alt="The list of channels" />
+  <img src="docs/screenshots/explore-pr-test.png" width="200" alt="Explore after switching to the pr-test channel" />
+</p>
+
+The example leaves out what a production app needs, such as store builds in CI, a production publish workflow, access control on the channel list, and monitoring. The travel screens are only there so an update has something visible to change.
 
 ## How it works
 
-- A build asks EAS Update for updates on the channel it was built with, through the `expo-channel-name` request header.
-- The App updates screen calls `Updates.setUpdateRequestHeadersOverride` with another channel name, checks for an update, downloads it and reloads. "Reset to the build's own channel" removes the override.
-- When a channel has no update for this build, the override goes back to the channel the app runs now, so a later reload still works.
-- The list of channels comes from `/api/previews`, an Expo Router API route. It calls a small server in `apps/previews-server` that runs `eas channel:list`, so no Expo token ever ships in the app.
+The app asks EAS Update for the channel in the `expo-channel-name` request header. EAS Build sets that header from the `channel` of the build profile in `eas.json`.
 
-| Path | What it is |
-| --- | --- |
-| `apps/mobile` | The Expo app |
-| `apps/mobile/src/screens/updates` | The App updates screen |
-| `apps/mobile/.eas/workflows/publish-pr-channel.yml` | The workflow that publishes each pull request to `pr-<number>` |
-| `apps/previews-server` | The server that lists the channels of your EAS project |
+The App updates screen calls `Updates.setUpdateRequestHeadersOverride` with another channel name, checks for an update, downloads it and reloads. "Reset to the build's own channel" removes the override. When a channel has no update for this build, the app puts back the channel it runs now, so a later reload still works.
+
+The list of channels comes from `/api/previews`, an Expo Router API route. It calls a small server in `apps/previews-server` that runs `eas channel:list`, so no Expo token ships in the app.
+
+The workflow in `apps/mobile/.eas/workflows/publish-pr-channel.yml` runs on each pull request. It looks for a build with the same fingerprint, for iOS and Android, and publishes the pull request to `pr-<number>` only for a platform that has one. A pull request that changes native code gets no update until a new build exists.
 
 ## Run it
 
-You need Node 24, pnpm 10, Xcode with an iOS simulator (or Android Studio with an emulator), and EAS CLI 24.12 or newer, logged in:
+You need Node 24, pnpm 10, Xcode with an iOS simulator or Android Studio with an emulator, and EAS CLI, logged in:
 
 ```sh
 npm install -g eas-cli
@@ -36,26 +45,21 @@ eas init
 eas update:configure
 ```
 
-`eas init` creates a project on your account. `eas update:configure` turns on EAS Update. Together they write your project ID, the owner and the update URL into `app.json` in your clone. `app.json` also sets the build channel as the `expo-channel-name` request header. EAS Build sets the same channel from the profile in `eas.json`, but only in the native config, so the app's JavaScript reads it from `app.json`. A local build needs it there too. Keep the two values the same.
+`eas init` creates a project on your account, and `eas update:configure` turns on EAS Update. They write your project ID, the owner and the update URL into `app.json`. Add your own `ios.bundleIdentifier` and `android.package` to `app.json` as well.
 
 ### 2. Create the environment variables on EAS
 
-The repo holds no values. The previews server reads its settings from EAS environment variables in the `production` environment:
+The repo holds no values. The previews server reads its settings from EAS environment variables:
 
 ```sh
 eas env:create --environment production --visibility plaintext --name PREVIEWS_API_URL --value http://localhost:3000/previews
 eas env:create --environment production --visibility sensitive --name PREVIEWS_API_TOKEN --value <any long random string>
-```
-
-Then pull them into `apps/mobile/.env.local`, which git ignores:
-
-```sh
 eas env:pull --environment production
 ```
 
-### 3. Build and install the app
+The last command writes them to `apps/mobile/.env.local`, which git ignores.
 
-Build on EAS with the `production-simulator` profile, then install the build on a running simulator or emulator:
+### 3. Build and install the app
 
 ```sh
 eas build --platform all --profile production-simulator
@@ -63,13 +67,23 @@ eas build:run --platform ios --latest
 eas build:run --platform android --latest
 ```
 
-The first build asks for the iOS bundle identifier and the Android package name, and writes them to `app.json`. The profile makes an iOS simulator build and an Android APK.
-
-This is a release build on the `production` channel. Channel surfing does not work in a development build or in Expo Go, because expo-updates is off there.
+The profile makes an iOS simulator build and an Android APK, both on the `production` channel. Channel surfing does not work in a development build or in Expo Go, because expo-updates is off there.
 
 #### Build on your own machine instead
 
-You still need step 1, because the update URL comes from EAS Update. Add `ios.bundleIdentifier` and `android.package` to `app.json` yourself, then:
+You still need step 1, because the update URL comes from EAS Update. A local build does not get a channel from `eas.json`, so add it to `app.json` yourself:
+
+```json
+{
+  "expo": {
+    "updates": {
+      "requestHeaders": { "expo-channel-name": "production" }
+    }
+  }
+}
+```
+
+Then build a release build:
 
 ```sh
 cd apps/mobile
@@ -93,7 +107,7 @@ cd apps/mobile
 npx expo start --port 8082
 ```
 
-The release build loads the channel list from the dev server at `http://localhost:8082`. On Android, forward that port first with `adb reverse tcp:8082 tcp:8082`.
+The app loads the channel list from `http://localhost:8082`. On Android, forward that port first with `adb reverse tcp:8082 tcp:8082`.
 
 ### 5. Publish an update to production
 
@@ -102,11 +116,11 @@ cd apps/mobile
 eas update --channel production --environment production --message "First update"
 ```
 
-Open the app, go to Settings, then App updates, and tap "Check for an update" and "Download the update", then "Reload the app". The app now runs the production update.
+The app downloads it on the next launch and runs it on the launch after that. You can also open Settings, then App updates, and use "Check for an update", "Download the update" and "Reload the app".
 
 ### 6. Get a pull request channel
 
-Commit the `app.json` that EAS CLI filled in, so the workflow can find your project. Connect the GitHub repo to your EAS project (project settings on expo.dev, then GitHub). Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`. The workflow publishes it to `pr-<number>`.
+Commit the `app.json` that EAS CLI filled in, so the workflow can find your project, and connect the GitHub repo to your EAS project in the project settings on expo.dev. Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`. The workflow publishes it to `pr-<number>`.
 
 Without GitHub, publish to a channel by hand:
 
@@ -114,13 +128,12 @@ Without GitHub, publish to a channel by hand:
 eas update --channel pr-test --environment production --message "Try a channel"
 ```
 
-### 7. Surf
+### 7. Switch channels
 
-In the app, go to Settings, then App updates, and tap "Refresh the list". Tap the `pr-<number>` channel. The app downloads the update and restarts, and Explore shows a banner with the channel name. Tap "Reset to the build's own channel" to go back to production.
+In the app, go to Settings, then App updates. Tap the `pr-<number>` channel. The app downloads its update and restarts, and the banner on Explore shows the channel name. Tap the banner, then "Reset to the build's own channel" to go back to production.
 
 ## Limits
 
-- The runtime version follows the app version. The workflow publishes every pull request, also one that changes native code, so such a pull request needs a new build before its update can run.
 - `apps/mobile/src/server/auth.ts` lets every request through. A real app checks the user there before it lists channels.
 - The channel list needs the local dev server, because the API route runs there. A real app hosts the route, for example with EAS Hosting.
-- Android builds allow plain `http` traffic (the `with-cleartext-traffic` plugin), so a release build can reach the local dev server. Remove the plugin for a store build.
+- Android builds allow plain `http` traffic through the `with-cleartext-traffic` plugin, so a release build can reach the local dev server. Remove the plugin for a store build.
