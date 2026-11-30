@@ -1,0 +1,13 @@
+{
+  "name": "expo-demo-channel-surfing",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "mobile": "pnpm --filter channel-surfing-app exec expo start --port 8082",
+    "ios:release": "pnpm --filter channel-surfing-app exec expo run:ios --configuration Release --no-bundler",
+    "android:release": "pnpm --filter channel-surfing-app exec expo run:android --variant release --no-bundler",
+    "previews-server": "pnpm --filter previews-server start",
+    "lint": "pnpm --filter channel-surfing-app lint",
+    "test": "pnpm --filter channel-surfing-app test"
+  }
+}
