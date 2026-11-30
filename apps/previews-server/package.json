@@ -2,9 +2,6 @@
   "name": "previews-server",
   "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node --env-file-if-exists=../mobile/.env.local index.js"
-  },
   "dependencies": {
     "eas-cli": "24.12.1",
     "express": "5.2.1"

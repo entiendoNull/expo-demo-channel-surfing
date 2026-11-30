@@ -69,22 +69,28 @@ This is a release build on the `production` channel. Channel surfing does not wo
 
 #### Build on your own machine instead
 
-You still need step 1, because the update URL comes from EAS Update. Add `ios.bundleIdentifier` and `android.package` to `app.json` yourself, then from the repo root:
+You still need step 1, because the update URL comes from EAS Update. Add `ios.bundleIdentifier` and `android.package` to `app.json` yourself, then:
 
 ```sh
-pnpm ios:release --device "iPhone 17"
-pnpm android:release
+cd apps/mobile
+npx expo run:ios --configuration Release
+npx expo run:android --variant release
 ```
-
-Use any simulator name from `xcrun simctl list devices`.
 
 ### 4. Start the two servers
 
-In two terminals, from the repo root:
+In one terminal, start the previews server:
 
 ```sh
-pnpm previews-server
-pnpm mobile
+cd apps/previews-server
+node --env-file=../mobile/.env.local index.js
+```
+
+In another, start the dev server, which serves the API route:
+
+```sh
+cd apps/mobile
+npx expo start --port 8082
 ```
 
 The release build loads the channel list from the dev server at `http://localhost:8082`. On Android, forward that port first with `adb reverse tcp:8082 tcp:8082`.
