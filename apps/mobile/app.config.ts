@@ -16,10 +16,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     extra: { ...config.extra, ...(projectId ? { eas: { projectId } } : {}) },
     ...(projectId
       ? {
-          updates: {
-            url: `https://u.expo.dev/${projectId}`,
-            requestHeaders: { "expo-channel-name": "production" },
-          },
+          updates: { ...config.updates, url: `https://u.expo.dev/${projectId}` },
         }
       : {}),
   };

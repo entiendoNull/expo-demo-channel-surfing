@@ -53,6 +53,11 @@
           "web": true
         }
       }
+    },
+    "updates": {
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
     }
   }
 }
