@@ -15,6 +15,7 @@ export function ExploreScreen() {
   return (
     <FlatList
       style={{ backgroundColor: colors.background }}
+      contentInsetAdjustmentBehavior="never"
       data={destinations}
       keyExtractor={(item) => item.id}
       contentContainerStyle={[
