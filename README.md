@@ -128,9 +128,9 @@ The app downloads it on the next launch and runs it on the launch after that. Yo
 
 ### 6. Get a pull request channel
 
-Commit the `app.json` that EAS CLI filled in, so the workflow can find your project, and connect the GitHub repo to your EAS project in the project settings on expo.dev. Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`. The workflow publishes it to `pr-<number>`.
+The repo ships a minimal EAS workflow, `apps/mobile/.eas/workflows/publish-pr-channel.yml`, that publishes each pull request to its own `pr-<number>` channel. That is how you would usually automate previews. To use it, commit the `app.json` that EAS CLI filled in, so the workflow can find your project, and connect the GitHub repo to your EAS project in the project settings on expo.dev. Then push a branch with a visible change, for example a new title in `apps/mobile/src/screens/explore/index.tsx`, and open a pull request against `main`.
 
-Without GitHub, publish to a channel by hand:
+To try channel surfing without GitHub, publish to a channel by hand instead:
 
 ```sh
 eas update --channel pr-test --environment production --message "Try a channel"
