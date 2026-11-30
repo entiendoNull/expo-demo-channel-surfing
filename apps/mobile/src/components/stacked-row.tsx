@@ -1,9 +1,10 @@
-import { Column, Row, Spacer, Text } from "@expo/ui";
-import type { ColorValue } from "react-native";
+import { StyleSheet, View, type ColorValue } from "react-native";
+import { Pressable } from "react-native-gesture-handler";
 
 import { useCopy } from "@/hooks/use-copy";
-import { colors, monoFont, spacing, type } from "@/theme";
-import { fullRowContentModifiers } from "@/utils/full-row";
+import { colors, monoFont, rowHeight, spacing } from "@/theme";
+
+import { ThemedText } from "./themed-text";
 
 type StackedRowProps = {
   label: string;
@@ -17,30 +18,57 @@ export function StackedRow({ label, value, mono, color, copyable }: StackedRowPr
   const { copied, copy } = useCopy();
 
   return (
-    <Column
-      alignment="start"
-      spacing={spacing.xxs}
-      style={{ paddingVertical: spacing.xs }}
-      onPress={copyable ? () => copy(value) : undefined}
-      modifiers={fullRowContentModifiers}
+    <Pressable
+      accessibilityRole={copyable ? "button" : undefined}
+      disabled={!copyable}
+      onPress={() => copy(value)}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Row alignment="center">
-        <Text textStyle={type.body}>{label}</Text>
-        <Spacer flexible />
+      <View style={styles.header}>
+        <ThemedText variant="body" numberOfLines={1} style={styles.label}>
+          {label}
+        </ThemedText>
+
         {copyable ? (
-          <Text textStyle={{ ...type.footnote, color: colors.tint }}>{copied ? "Copied" : "Copy"}</Text>
+          <ThemedText variant="footnote" style={styles.copy}>
+            {copied ? "Copied" : "Copy"}
+          </ThemedText>
         ) : null}
-      </Row>
-      <Text
+      </View>
+
+      <ThemedText
+        variant="footnote"
         numberOfLines={1}
-        textStyle={{
-          ...type.footnote,
-          color: color ?? colors.secondaryLabel,
-          fontFamily: mono ? monoFont : undefined,
-        }}
+        style={[mono && styles.mono, color ? { color } : null]}
       >
         {value}
-      </Text>
-    </Column>
+      </ThemedText>
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: rowHeight,
+    justifyContent: "center",
+    gap: spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  pressed: {
+    backgroundColor: colors.cellPressed,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  label: {
+    flex: 1,
+  },
+  copy: {
+    color: colors.tint,
+  },
+  mono: {
+    fontFamily: monoFont,
+  },
+});

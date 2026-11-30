@@ -1,21 +1,22 @@
-import { Collapsible, FieldGroup, Text } from "@expo/ui";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useState } from "react";
+import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { toast } from "sonner-native";
 
 import { ActionRow } from "@/components/action-row";
 import { FormScreen } from "@/components/form-screen";
+import { FormSection } from "@/components/form-section";
 import { InfoRow } from "@/components/info-row";
-import { SectionNote } from "@/components/section-note";
 import { StackedRow } from "@/components/stacked-row";
+import { ThemedText } from "@/components/themed-text";
 import { Icons } from "@/constants/icons";
 import { canRunUpdateActions } from "@/constants/updates";
 import { useChannelSurf } from "@/hooks/use-channel-surf";
 import { useChannels } from "@/hooks/use-channels";
 import { useUpdateActions } from "@/hooks/use-update-actions";
-import { colors, monoFont, type } from "@/theme";
+import { colors, monoFont, spacing } from "@/theme";
 import { describeRuntimePolicy } from "@/utils/describe-runtime-policy";
 import { describeSource } from "@/utils/describe-source";
 import { formatDate } from "@/utils/format-date";
@@ -89,7 +90,7 @@ export function UpdatesScreen() {
 
   return (
     <FormScreen bottomInset={insets.bottom}>
-      <FieldGroup.Section title="Running now">
+      <FormSection title="Running now">
         <InfoRow label="Channel" value={orNone(runningChannel)} mono />
         <InfoRow label="Source" value={describeSource(currentlyRunning)} />
         <InfoRow
@@ -116,10 +117,13 @@ export function UpdatesScreen() {
           mono
           copyable={Boolean(currentlyRunning.updateId)}
         />
-      </FieldGroup.Section>
+      </FormSection>
 
       {Updates.isEnabled ? (
-        <FieldGroup.Section title="Channels">
+        <FormSection
+            title="Channels"
+            footer="Each pull request publishes to its own pr-<number> channel. Tap one to load its update."
+          >
           {channels.map((name) => (
             <ActionRow
               key={name}
@@ -137,25 +141,16 @@ export function UpdatesScreen() {
             disabled={channelState === "loading"}
             onPress={reloadChannels}
           />
-          <FieldGroup.SectionFooter>
-            <SectionNote>
-              {"Each pull request publishes to its own pr-<number> channel. Tap one to load its update."}
-            </SectionNote>
-          </FieldGroup.SectionFooter>
-        </FieldGroup.Section>
+        </FormSection>
       ) : (
-        <FieldGroup.Section title="Channels">
-          <FieldGroup.SectionFooter>
-            <SectionNote>
-              Channel surfing needs a release build with an update URL and a channel. Development
-              builds, Expo Go and web run without expo-updates, so there is nothing to switch.
-            </SectionNote>
-          </FieldGroup.SectionFooter>
-        </FieldGroup.Section>
+        <FormSection
+          title="Channels"
+          footer="Channel surfing needs a release build with an update URL and a channel. Development builds, Expo Go and web run without expo-updates, so there is nothing to switch."
+        />
       )}
 
       {Updates.isEnabled ? (
-        <FieldGroup.Section>
+        <FormSection>
           <ActionRow
             icon={Icons.reset}
             label="Reset to the build's own channel"
@@ -163,10 +158,10 @@ export function UpdatesScreen() {
             disabled={busy || !canRunUpdateActions}
             onPress={resetToBuildChannel}
           />
-        </FieldGroup.Section>
+        </FormSection>
       ) : null}
 
-      <FieldGroup.Section title="Actions">
+      <FormSection title="Actions" footer={actionsNote()}>
         <ActionRow
           icon={Icons.check}
           label="Check for an update"
@@ -188,12 +183,9 @@ export function UpdatesScreen() {
           disabled={busy || !canRunUpdateActions}
           onPress={reload}
         />
-        <FieldGroup.SectionFooter>
-          <SectionNote>{actionsNote()}</SectionNote>
-        </FieldGroup.SectionFooter>
-      </FieldGroup.Section>
+      </FormSection>
 
-      <FieldGroup.Section title="Last check">
+      <FormSection title="Last check" footer="These reset on every cold start. They describe checks made since the app launched.">
         <InfoRow label="Checked at" value={formatDate(lastCheckForUpdateTimeSinceRestart)} />
         <InfoRow label="Update available" value={isUpdateAvailable ? "Yes" : "No"} />
         <InfoRow label="Downloaded and pending" value={isUpdatePending ? "Yes" : "No"} />
@@ -215,12 +207,9 @@ export function UpdatesScreen() {
           value={orNone(lastError)}
           color={lastError ? colors.destructive : undefined}
         />
-        <FieldGroup.SectionFooter>
-          <SectionNote>These reset on every cold start. They describe checks made since the app launched.</SectionNote>
-        </FieldGroup.SectionFooter>
-      </FieldGroup.Section>
+      </FormSection>
 
-      <FieldGroup.Section title="Configuration">
+      <FormSection title="Configuration">
         <InfoRow label="expo-updates" value={Updates.isEnabled ? "Enabled" : "Disabled"} />
         <InfoRow label="Manual checks" value={canRunUpdateActions ? "Available" : "Unavailable"} />
         <InfoRow label="Checks automatically" value={orNone(Updates.checkAutomatically)} mono />
@@ -231,21 +220,28 @@ export function UpdatesScreen() {
           mono
           copyable={Boolean(Constants.expoConfig?.updates?.url)}
         />
-      </FieldGroup.Section>
+      </FormSection>
 
-      <FieldGroup.Section title="Manifest">
-        <Collapsible
-          isOpen={isManifestOpen}
-          onOpenChange={setManifestOpen}
+      <FormSection title="Manifest">
+        <ActionRow
+          icon={isManifestOpen ? Icons.collapse : Icons.expand}
           label={isManifestOpen ? "Hide raw manifest" : "Show raw manifest"}
-          labelStyle={{ ...type.body, color: colors.tint }}
-        >
-          <Text textStyle={{ ...type.caption, fontFamily: monoFont }}>
+          onPress={() => setManifestOpen(!isManifestOpen)}
+        />
+
+        {isManifestOpen ? (
+          <ThemedText variant="caption" style={styles.manifest}>
             {formatManifest(currentlyRunning.manifest)}
-          </Text>
-        </Collapsible>
-      </FieldGroup.Section>
+          </ThemedText>
+        ) : null}
+      </FormSection>
     </FormScreen>
   );
 }
 
+const styles = StyleSheet.create({
+  manifest: {
+    fontFamily: monoFont,
+    padding: spacing.md,
+  },
+});

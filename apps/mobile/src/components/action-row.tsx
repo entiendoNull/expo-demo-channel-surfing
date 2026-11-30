@@ -1,10 +1,13 @@
-import { Button, Icon, Row, Spacer, Text, type IconName } from "@expo/ui";
+import { SymbolView, type SymbolViewProps } from "expo-symbols";
+import { StyleSheet } from "react-native";
+import { Pressable } from "react-native-gesture-handler";
 
-import { colors, iconSize, spacing, type } from "@/theme";
-import { fullRowButtonModifiers, fullRowContentModifiers } from "@/utils/full-row";
+import { colors, iconSize, rowHeight, spacing } from "@/theme";
+
+import { ThemedText } from "./themed-text";
 
 type ActionRowProps = {
-  icon?: IconName;
+  icon?: SymbolViewProps["name"];
   label: string;
   detail?: string;
   disabled?: boolean;
@@ -15,13 +18,40 @@ export function ActionRow({ icon, label, detail, disabled, onPress }: ActionRowP
   const color = disabled ? colors.secondaryLabel : colors.tint;
 
   return (
-    <Button variant="text" onPress={onPress} disabled={disabled} modifiers={fullRowButtonModifiers}>
-      <Row alignment="center" spacing={spacing.sm} modifiers={fullRowContentModifiers}>
-        {icon ? <Icon name={icon} size={iconSize.md} color={color} /> : null}
-        <Text textStyle={{ ...type.body, color }}>{label}</Text>
-        <Spacer flexible />
-        {detail ? <Text textStyle={type.subhead}>{detail}</Text> : null}
-      </Row>
-    </Button>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      {icon ? <SymbolView name={icon} size={iconSize.md} tintColor={color} /> : null}
+
+      <ThemedText variant="body" numberOfLines={1} style={[styles.label, { color }]}>
+        {label}
+      </ThemedText>
+
+      {detail ? (
+        <ThemedText variant="subhead" numberOfLines={1}>
+          {detail}
+        </ThemedText>
+      ) : null}
+    </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  row: {
+    minHeight: rowHeight,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+  },
+  pressed: {
+    backgroundColor: colors.cellPressed,
+  },
+  label: {
+    flex: 1,
+  },
+});

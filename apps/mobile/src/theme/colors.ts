@@ -27,6 +27,21 @@ export const colors = {
     android: Color.android.dynamic.surfaceContainer,
     default: "#F2F2F7",
   })!,
+  groupedBackground: Platform.select({
+    ios: Color.ios.systemGroupedBackground,
+    android: Color.android.dynamic.surfaceContainer,
+    default: "#F2F2F7",
+  })!,
+  cellBackground: Platform.select({
+    ios: Color.ios.secondarySystemGroupedBackground,
+    android: Color.android.dynamic.surfaceContainerLowest,
+    default: "#FFFFFF",
+  })!,
+  cellPressed: Platform.select({
+    ios: Color.ios.systemGray5,
+    android: Color.android.dynamic.surfaceContainerHighest,
+    default: "#E5E5EA",
+  })!,
   tint: Platform.select({
     ios: Color.ios.systemBlue,
     android: Color.android.dynamic.primary,
