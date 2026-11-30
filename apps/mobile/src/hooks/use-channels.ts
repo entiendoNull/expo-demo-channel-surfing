@@ -1,5 +1,6 @@
 import * as Updates from "expo-updates";
 import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner-native";
 
 import { orderChannels } from "@/utils/order-channels";
 
@@ -22,6 +23,7 @@ export function useChannels(first?: string) {
 
   const apply = useCallback((result: string[] | null) => {
     if (result) setFetched(result);
+    else toast.error("Could not load the channels. Are the dev server and the previews server running?");
     setState(result ? "ready" : "error");
   }, []);
 

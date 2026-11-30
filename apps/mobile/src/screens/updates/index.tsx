@@ -3,29 +3,34 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { toast } from "sonner-native";
 
 import { ActionRow } from "@/components/action-row";
 import { FormScreen } from "@/components/form-screen";
 import { InfoRow } from "@/components/info-row";
 import { SectionNote } from "@/components/section-note";
 import { StackedRow } from "@/components/stacked-row";
-import { StatusText } from "@/components/status-text";
 import { Icons } from "@/constants/icons";
 import { canRunUpdateActions } from "@/constants/updates";
 import { useChannelSurf } from "@/hooks/use-channel-surf";
 import { useChannels } from "@/hooks/use-channels";
 import { useUpdateActions } from "@/hooks/use-update-actions";
+import { colors, monoFont, type } from "@/theme";
 import { describeRuntimePolicy } from "@/utils/describe-runtime-policy";
 import { describeSource } from "@/utils/describe-source";
-import { describeUpdateStatus } from "@/utils/describe-update-status";
 import { formatDate } from "@/utils/format-date";
 import { formatManifest } from "@/utils/format-manifest";
-import { colors, monoFont, type } from "@/theme";
 import { orNone } from "@/utils/or-none";
 
 function channelDetail(name: string, pending: string | null, runningChannel?: string) {
   if (name === pending) return "Switching…";
   if (name === runningChannel) return "Active";
+  return undefined;
+}
+
+function channelListDetail(state: "loading" | "ready" | "error") {
+  if (state === "loading") return "Loading…";
+  if (state === "error") return "Failed";
   return undefined;
 }
 
@@ -50,38 +55,23 @@ export function UpdatesScreen() {
     isChecking,
     isDownloading,
     isRestarting,
-    isStartupProcedureRunning,
     restartCount,
     checkError,
     downloadError,
     lastCheckForUpdateTimeSinceRestart,
     downloadProgress,
   } = Updates.useUpdates();
-  const { runningChannel, pending, status, surfTo, resetToBuildChannel } = useChannelSurf();
+  const { runningChannel, pending, surfTo, resetToBuildChannel } = useChannelSurf();
   const { channels, state: channelState, reload: reloadChannels } = useChannels(runningChannel);
-  const { result, setResult, check, download, reload } = useUpdateActions();
+  const { check, download, reload } = useUpdateActions();
   const [isManifestOpen, setManifestOpen] = useState(false);
 
   const busy = isChecking || isDownloading || isRestarting || pending !== null;
   const progressPercent = downloadProgress == null ? null : `${Math.round(downloadProgress * 100)}%`;
+  const lastError = checkError?.message ?? downloadError?.message;
 
   return (
     <FormScreen bottomInset={insets.bottom}>
-      <FieldGroup.Section>
-        <StatusText>
-          {describeUpdateStatus({
-            isChecking,
-            isDownloading,
-            isRestarting,
-            isStartupProcedureRunning,
-            isUpdateAvailable,
-            isUpdatePending,
-            isEmergencyLaunch: currentlyRunning.isEmergencyLaunch,
-            progressPercent,
-          })}
-        </StatusText>
-      </FieldGroup.Section>
-
       <FieldGroup.Section title="Running now">
         <InfoRow label="Channel" value={orNone(runningChannel)} mono />
         <InfoRow label="Source" value={describeSource(currentlyRunning)} />
@@ -90,7 +80,7 @@ export function UpdatesScreen() {
           value={orNone(currentlyRunning.runtimeVersion)}
           mono
           infoIcon={Icons.info}
-          onInfo={() => setResult(describeRuntimePolicy())}
+          onInfo={() => toast(describeRuntimePolicy())}
         />
         <InfoRow label="Published" value={formatDate(currentlyRunning.createdAt)} />
         <InfoRow
@@ -102,22 +92,13 @@ export function UpdatesScreen() {
           }
         />
         <InfoRow label="Reloads since cold start" value={String(restartCount)} />
+        <InfoRow label="Emergency launch" value={currentlyRunning.isEmergencyLaunch ? "Yes" : "No"} />
         <StackedRow
           label="Update ID"
           value={orNone(currentlyRunning.updateId)}
           mono
           copyable={Boolean(currentlyRunning.updateId)}
         />
-        {currentlyRunning.isEmergencyLaunch ? (
-          <StackedRow
-            label="Emergency launch"
-            value={
-              currentlyRunning.emergencyLaunchReason ??
-              "The newest update failed to launch, so the embedded bundle runs instead."
-            }
-            color={colors.destructive}
-          />
-        ) : null}
       </FieldGroup.Section>
 
       {Updates.isEnabled ? (
@@ -135,13 +116,10 @@ export function UpdatesScreen() {
           <ActionRow
             icon={Icons.check}
             label="Refresh the list"
-            detail={channelState === "loading" ? "Loading…" : undefined}
+            detail={channelListDetail(channelState)}
             disabled={channelState === "loading"}
             onPress={reloadChannels}
           />
-          {channelState === "error" ? (
-            <StatusText>Could not load the channels. Are the dev server and the previews server running?</StatusText>
-          ) : null}
           <FieldGroup.SectionFooter>
             <SectionNote>
               {"Each pull request publishes to its own pr-<number> channel. Tap one to load its update."}
@@ -168,7 +146,6 @@ export function UpdatesScreen() {
             disabled={busy || !canRunUpdateActions}
             onPress={resetToBuildChannel}
           />
-          {status ? <StatusText>{status}</StatusText> : null}
         </FieldGroup.Section>
       ) : null}
 
@@ -194,7 +171,6 @@ export function UpdatesScreen() {
           disabled={busy || !canRunUpdateActions}
           onPress={reload}
         />
-        {result ? <StatusText>{result}</StatusText> : null}
         <FieldGroup.SectionFooter>
           <SectionNote>{actionsNote()}</SectionNote>
         </FieldGroup.SectionFooter>
@@ -204,31 +180,24 @@ export function UpdatesScreen() {
         <InfoRow label="Checked at" value={formatDate(lastCheckForUpdateTimeSinceRestart)} />
         <InfoRow label="Update available" value={isUpdateAvailable ? "Yes" : "No"} />
         <InfoRow label="Downloaded and pending" value={isUpdatePending ? "Yes" : "No"} />
-        {availableUpdate ? (
-          <>
-            <InfoRow label="Available published" value={formatDate(availableUpdate.createdAt)} />
-            <StackedRow
-              label="Available update ID"
-              value={availableUpdate.updateId ?? "Rollback to embedded"}
-              mono
-              copyable={Boolean(availableUpdate.updateId)}
-            />
-          </>
-        ) : null}
-        {downloadedUpdate ? (
-          <StackedRow
-            label="Downloaded update ID"
-            value={downloadedUpdate.updateId ?? "Rollback to embedded"}
-            mono
-            copyable={Boolean(downloadedUpdate.updateId)}
-          />
-        ) : null}
-        {checkError ? (
-          <StackedRow label="Check error" value={checkError.message} color={colors.destructive} />
-        ) : null}
-        {downloadError ? (
-          <StackedRow label="Download error" value={downloadError.message} color={colors.destructive} />
-        ) : null}
+        <InfoRow label="Available published" value={formatDate(availableUpdate?.createdAt)} />
+        <StackedRow
+          label="Available update ID"
+          value={orNone(availableUpdate?.updateId)}
+          mono
+          copyable={Boolean(availableUpdate?.updateId)}
+        />
+        <StackedRow
+          label="Downloaded update ID"
+          value={orNone(downloadedUpdate?.updateId)}
+          mono
+          copyable={Boolean(downloadedUpdate?.updateId)}
+        />
+        <StackedRow
+          label="Last error"
+          value={orNone(lastError)}
+          color={lastError ? colors.destructive : undefined}
+        />
         <FieldGroup.SectionFooter>
           <SectionNote>These reset on every cold start. They describe checks made since the app launched.</SectionNote>
         </FieldGroup.SectionFooter>
@@ -236,10 +205,7 @@ export function UpdatesScreen() {
 
       <FieldGroup.Section title="Configuration">
         <InfoRow label="expo-updates" value={Updates.isEnabled ? "Enabled" : "Disabled"} />
-        <InfoRow
-          label="Manual checks"
-          value={canRunUpdateActions ? "Available" : "Unavailable"}
-        />
+        <InfoRow label="Manual checks" value={canRunUpdateActions ? "Available" : "Unavailable"} />
         <InfoRow label="Checks automatically" value={orNone(Updates.checkAutomatically)} mono />
         <InfoRow label="Serving embedded assets" value={Updates.isUsingEmbeddedAssets ? "Yes" : "No"} />
         <StackedRow
@@ -265,3 +231,4 @@ export function UpdatesScreen() {
     </FormScreen>
   );
 }
+

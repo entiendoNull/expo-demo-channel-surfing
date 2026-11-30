@@ -2,6 +2,7 @@ import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { StyleSheet, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Toaster } from "sonner-native";
 
 export default function RootLayout() {
   const scheme = useColorScheme();
@@ -18,6 +19,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name="updates" options={{ presentation: "modal", title: "App updates" }} />
       </Stack>
+      <Toaster />
     </ThemeProvider>
     </GestureHandlerRootView>
   );

@@ -32,6 +32,7 @@ export function StackedRow({ label, value, mono, color, copyable }: StackedRowPr
         ) : null}
       </Row>
       <Text
+        numberOfLines={1}
         textStyle={{
           ...type.footnote,
           color: color ?? colors.secondaryLabel,
