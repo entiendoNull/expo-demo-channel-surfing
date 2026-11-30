@@ -25,7 +25,7 @@ The app asks EAS Update for the channel in the `expo-channel-name` request heade
 
 The App updates screen calls `Updates.setUpdateRequestHeadersOverride` with another channel name, checks for an update, downloads it and reloads. "Reset to the build's own channel" removes the override. When a channel has no update for this build, the app puts back the channel it runs now, so a later reload still works.
 
-The list of channels comes from `/api/previews`, an Expo Router API route. The route calls a small server in `apps/previews-server`, which checks an access token, runs `eas channel:list` and returns the channels. This only simulates how an app can get its channels from EAS through an API route without shipping a token. It is not production-ready code. The access check in `apps/mobile/src/server/auth.ts` lets every request through, and both servers run on your own machine.
+The list of channels comes from `/api/previews`, an Expo Router API route. The route calls a small server in `apps/previews-server` with `PREVIEWS_API_TOKEN`. The server checks that token, runs `eas channel:list` and returns the channels. A real backend gives EAS CLI an `EXPO_TOKEN`, preferably from a robot user, as described in [Programmatic access](https://docs.expo.dev/accounts/programmatic-access/). This only simulates how an app can get its channels from EAS through an API route without shipping a token. It is not production-ready code. The access check in `apps/mobile/src/server/auth.ts` lets every request through, and both servers run on your own machine.
 
 The workflow in `apps/mobile/.eas/workflows/publish-pr-channel.yml` runs on each pull request. It looks for a build with the same fingerprint, for iOS and Android, and publishes the pull request to `pr-<number>` only for a platform that has one. A pull request that changes native code gets no update until a new build exists.
 
@@ -100,6 +100,12 @@ In one terminal, start the previews server:
 ```sh
 cd apps/previews-server
 node --env-file=../mobile/.env.local index.js
+```
+
+The server runs `eas channel:list` with your own `eas login` session. That is enough to try the idea on your machine. To run it the way a real backend would, create a robot user token as described in [Programmatic access](https://docs.expo.dev/accounts/programmatic-access/), and pass it as `EXPO_TOKEN`, which EAS CLI reads by itself:
+
+```sh
+EXPO_TOKEN=<robot user token> node --env-file=../mobile/.env.local index.js
 ```
 
 In another, start the dev server, which serves the API route:
