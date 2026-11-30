@@ -36,7 +36,7 @@ eas init
 eas update:configure
 ```
 
-`eas init` creates a project on your account. `eas update:configure` turns on EAS Update. Together they write your project ID, the owner and the update URL into `app.json` in your clone. The build channel is already set in `app.json`, as the `expo-channel-name` request header.
+`eas init` creates a project on your account. `eas update:configure` turns on EAS Update. Together they write your project ID, the owner and the update URL into `app.json` in your clone. `app.json` also sets the build channel as the `expo-channel-name` request header. EAS Build sets the same channel from the profile in `eas.json`, but only in the native config, so the app's JavaScript reads it from `app.json`. A local build needs it there too. Keep the two values the same.
 
 ### 2. Create the environment variables on EAS
 
