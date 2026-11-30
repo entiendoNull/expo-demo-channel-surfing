@@ -2,7 +2,7 @@
 
 A minimal example of channel surfing with EAS Update. One installed build switches the update channel it asks for at runtime, loads that channel's update, and goes back to its own channel. The channels are dynamic: each pull request publishes to its own `pr-<number>` channel, and the app lists the channels of your EAS project when you open it.
 
-This is not a production-ready example.
+**This is not a production-ready example.**
 
 The travel screens are only there so an update has something visible to change.
 
