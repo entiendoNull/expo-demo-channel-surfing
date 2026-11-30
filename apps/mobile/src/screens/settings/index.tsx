@@ -2,6 +2,8 @@ import { FieldGroup } from "@expo/ui";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import * as Updates from "expo-updates";
+import { Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionRow } from "@/components/action-row";
 import { FormScreen } from "@/components/form-screen";
@@ -14,9 +16,10 @@ import { orNone } from "@/utils/or-none";
 
 export function SettingsScreen() {
   const runningChannel = useRunningChannel();
+  const insets = useSafeAreaInsets();
 
   return (
-    <FormScreen>
+    <FormScreen topInset={Platform.select({ android: insets.top, default: 0 })}>
       <FieldGroup.Section title="Updates">
         <ActionRow
           icon={Icons.updates}

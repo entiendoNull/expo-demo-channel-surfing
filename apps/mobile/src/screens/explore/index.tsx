@@ -1,5 +1,6 @@
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import { FlatList } from "react-native-gesture-handler";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
 import { destinations } from "@/constants/destinations";
@@ -9,13 +10,16 @@ import { ChannelBanner } from "./components/channel-banner";
 import { DestinationCard } from "./components/destination-card";
 
 export function ExploreScreen() {
+  const insets = useSafeAreaInsets();
+  const topInset = Platform.select({ android: insets.top, default: 0 });
+
   return (
     <FlatList
       style={styles.list}
       contentInsetAdjustmentBehavior="automatic"
       data={destinations}
       keyExtractor={(item) => item.id}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.sm }]}
       ListHeaderComponent={
         <View style={styles.header}>
           <ThemedText variant="largeTitle">Explore</ThemedText>
@@ -34,7 +38,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
     paddingBottom: spacing.lg,
     gap: spacing.lg,
   },
