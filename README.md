@@ -25,7 +25,7 @@ The app asks EAS Update for the channel in the `expo-channel-name` request heade
 
 The App updates screen calls `Updates.setUpdateRequestHeadersOverride` with another channel name, checks for an update, downloads it and reloads. "Reset to the build's own channel" removes the override. When a channel has no update for this build, the app puts back the channel it runs now, so a later reload still works.
 
-The list of channels comes from `/api/previews`, an Expo Router API route. It calls a small server in `apps/previews-server` that runs `eas channel:list`, so no Expo token ships in the app.
+The list of channels comes from `/api/previews`, an Expo Router API route. The route calls a small server in `apps/previews-server`, which checks an access token, runs `eas channel:list` and returns the channels. This only simulates how an app can get its channels from EAS through an API route without shipping a token. It is not production-ready code. The access check in `apps/mobile/src/server/auth.ts` lets every request through, and both servers run on your own machine.
 
 The workflow in `apps/mobile/.eas/workflows/publish-pr-channel.yml` runs on each pull request. It looks for a build with the same fingerprint, for iOS and Android, and publishes the pull request to `pr-<number>` only for a platform that has one. A pull request that changes native code gets no update until a new build exists.
 
@@ -136,6 +136,4 @@ In the app, go to Settings, then App updates. Tap the `pr-<number>` channel. The
 
 ## Limits
 
-- `apps/mobile/src/server/auth.ts` lets every request through. A real app checks the user there before it lists channels.
-- The channel list needs the local dev server, because the API route runs there. A real app hosts the route, for example with EAS Hosting.
 - Android builds allow plain `http` traffic through the `with-cleartext-traffic` plugin, so a release build can reach the local dev server. Remove the plugin for a store build.
